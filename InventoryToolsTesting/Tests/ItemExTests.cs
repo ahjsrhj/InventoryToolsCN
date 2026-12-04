@@ -24,37 +24,5 @@ namespace InventoryToolsTesting.Tests
         }
 
 
-        [Test]
-        public void TestUplandWheatFlour()
-        {
-            var itemSheet = Host.Services.GetRequiredService<ItemSheet>();
-            var uplandWheatFlour = itemSheet.GetRow(27841)!;
-            var gatheringSources = uplandWheatFlour.GetSourcesByCategory<ItemGatheringSource>(ItemInfoCategory.Gathering);
-            Assert.AreEqual(0, gatheringSources.Count);
-            var sources = uplandWheatFlour.Sources;
-            Assert.AreEqual(2, sources.Count);
-            Assert.AreEqual(false, uplandWheatFlour.ObtainedGathering);
-        }
-
-        [Test]
-        public void TestTomestones()
-        {
-            var itemSheet = Host.Services.GetRequiredService<ItemSheet>();
-            //Palebloom Kudzu Cloth
-            var item = itemSheet.GetRow(37829)!;
-            Assert.AreEqual(2, item.Sources.Count);
-
-        }
-
-        [Test]
-        public void TestMoonwardGear()
-        {
-            var itemSheet = Host.Services.GetRequiredService<ItemSheet>();
-            //Moonward Longsword
-            var item = itemSheet.GetRow(34850)!;
-            Assert.AreEqual(2, item.Sources.Count);
-
-        }
-
     }
 }

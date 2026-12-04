@@ -26,3 +26,21 @@
 - 前三位只有在同步上游变更时才允许调整；普通翻译、配置或代码修改不得单独修改前三位。
 - 第四位可在 CN 分支发布修补时递增，包括普通翻译、配置或代码修复，但不得修改前三位。
 - 发布标签、程序集版本和 `DalamudPlugins/pluginmaster.json` 中的版本必须使用同一个四段式版本号。
+
+## 发布流程
+
+当我要求“发布新版本”“发布”“走发布流程”时，默认指按以下步骤发布一个 CN 修补版本，并持续跟进到 `DalamudPlugins/pluginmaster.json` 更新成功为止。
+
+1. **确定版本号**：按上面的版本号规则递增第四位，前三位保持不变。若 tag 已存在且需要重新发布，先删除远端和本地 tag 再重打。
+2. **更新 `InventoryTools/CHANGELOG.md`**：在文件顶部新增 `## [版本号] - 日期` 小节，内容用中文描述本次改动。CHANGELOG 顶部的版本号必须与 tag 完全一致，否则发布流程会失败。
+3. **确认子模块状态**：若改动涉及 `CriticalCommonLib`，先在 fork 的 `zh-cn-translation` 分支提交并推送，再更新本仓库的子模块指针。
+4. **提交并推送 `main`**：确认工作区干净、无遗漏文件。
+5. **打 tag 并推送**：`git tag -a v版本号 -m "版本号"` 后 `git push origin v版本号`，触发 `release.yml`。
+6. **跟进流程直到成功**：用 `gh run list --repo ahjsrhj/InventoryToolsCN` 监控。`release.yml` 构建成功后会自动 dispatch `pr.yml`，由它更新 `ahjsrhj/DalamudPlugins` 的 `pluginmaster.json`。
+7. **验证结果**：确认 tag、CHANGELOG 和 `pluginmaster.json` 三处版本号一致，Release 资产 `latest.zip` 存在且下载链接可访问。
+
+注意事项：
+
+- `release.yml` 在 tag 推送时触发，`pr.yml`（更新 pluginmaster.json）由它 dispatch，两者都不监听 `main` 的普通推送。
+- `Run Tests` 工作流失败不会阻塞发布。
+- 若构建失败，先看 `gh run view <run-id> --log-failed` 定位错误。常见原因是子模块依赖版本落后于主仓库，此时应按「子模块约定」合并上游 `main`。
