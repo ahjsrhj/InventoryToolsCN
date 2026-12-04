@@ -40,7 +40,26 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Using CLUT version $version"
 
-      - name: Download EXD Files
+      # Thaliak intermittently returns incomplete data, so retry the download.
+      - name: Download EXD Files (attempt 1)
+        id: exd-1
+        continue-on-error: true
+        uses: WorkingRobot/ffxiv-downloader@v23.0.0
+        with:
+          output-path: exd-data
+          version: ${{ steps.clut-version.outputs.version }}
+          regex: '^sqpack\/ffxiv\/0a0000\..+$'
+      - name: Download EXD Files (attempt 2)
+        id: exd-2
+        if: steps.exd-1.outcome != 'success'
+        continue-on-error: true
+        uses: WorkingRobot/ffxiv-downloader@v23.0.0
+        with:
+          output-path: exd-data
+          version: ${{ steps.clut-version.outputs.version }}
+          regex: '^sqpack\/ffxiv\/0a0000\..+$'
+      - name: Download EXD Files (attempt 3)
+        if: steps.exd-1.outcome != 'success' && steps.exd-2.outcome != 'success'
         uses: WorkingRobot/ffxiv-downloader@v23.0.0
         with:
           output-path: exd-data
