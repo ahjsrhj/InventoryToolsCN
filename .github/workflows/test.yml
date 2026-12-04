@@ -41,7 +41,7 @@ jobs:
           echo "Using CLUT version $version"
 
       - name: Download EXD Files
-        uses: WorkingRobot/ffxiv-downloader@v11.0.0
+        uses: WorkingRobot/ffxiv-downloader@v23.0.0
         with:
           output-path: exd-data
           version: ${{ steps.clut-version.outputs.version }}
