@@ -32,7 +32,7 @@ public class ChangelogService
         // versions include a fourth patch component.
         if (Regex.IsMatch(changelog, @"^## \[\d+\.\d+\.\d+\.\d+\]", RegexOptions.Multiline))
         {
-            normalizedFileName = Path.Combine(Path.GetTempPath(), $"InventoryToolsCN-{Guid.NewGuid():N}.md");
+            normalizedFileName = Path.Combine(Path.GetTempPath(), $"InventoryTools-{Guid.NewGuid():N}.md");
             var normalizedChangelog = Regex.Replace(
                 changelog,
                 @"^(## \[\d+\.\d+\.\d+)\.\d+(\])",

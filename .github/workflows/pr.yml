@@ -1,9 +1,7 @@
 name: Update plugin repository
 
-# Updates pluginmaster.json in ahjsrhj/DalamudPlugins so Dalamud users receive the new
-# version. It is dispatched by release.yml after the GitHub Release for the tag exists,
-# because the download link points at that Release. It does not run on tag pushes
-# directly, which would race the release.
+# Manually updates pluginmaster.json in ahjsrhj/DalamudPlugins. Release tags no longer
+# dispatch this workflow; the Release workflow only publishes the latest.zip artifact.
 
 on:
   workflow_dispatch:
@@ -14,9 +12,7 @@ on:
 
 env:
   INTERNAL_NAME: InventoryTools
-  # Dalamud InternalName in pluginmaster.json (must match InventoryToolsCN.json)
-  PLUGIN_INTERNAL_NAME: InventoryToolsCN
-  PLUGIN_NAME: Allagan Tools CN
+  PLUGIN_NAME: Allagan Tools
   PLUGIN_REPO: ahjsrhj/DalamudPlugins
   PLUGIN_REPO_DIR: external
 
@@ -57,7 +53,7 @@ jobs:
 
       - name: Update pluginmaster.json
         env:
-          INTERNAL_NAME: ${{ env.PLUGIN_INTERNAL_NAME }}
+          INTERNAL_NAME: ${{ env.INTERNAL_NAME }}
           PLUGIN_REPO_DIR: ${{ env.PLUGIN_REPO_DIR }}
           VERSION: ${{ steps.changelog.outputs.version }}
           CHANGELOG_TEXT: ${{ steps.changelog.outputs.log }}

@@ -1,8 +1,7 @@
 name: Release
 
 # Runs when a version tag (e.g. v15.0.13) is pushed. Builds the plugin from the tagged
-# commit, creates the GitHub Release with latest.zip, then dispatches pr.yml to update
-# pluginmaster.json in the plugin repository.
+# commit and creates the GitHub Release with latest.zip.
 #
 # Pushes to main do not trigger a release. Run Tests is a separate workflow and does not
 # gate this one.
@@ -16,7 +15,6 @@ env:
   INTERNAL_NAME: InventoryTools
   CONFIGURATION: Release
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  PLUGIN_WORKFLOW: pr.yml
 
 jobs:
   build:
@@ -43,12 +41,12 @@ jobs:
       - name: Verify latest.zip
         shell: pwsh
         run: |
-          $zip = "InventoryTools\bin\Release\InventoryToolsCN\latest.zip"
+          $zip = "InventoryTools\bin\Release\InventoryTools\latest.zip"
           if (-not (Test-Path $zip)) { throw "latest.zip was not produced at $zip" }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
-          $manifest = $archive.Entries | Where-Object { $_.Name -eq "InventoryToolsCN.json" }
-          if (-not $manifest) { throw "latest.zip does not contain InventoryToolsCN.json" }
+          $manifest = $archive.Entries | Where-Object { $_.Name -eq "InventoryTools.json" }
+          if (-not $manifest) { throw "latest.zip does not contain InventoryTools.json" }
           $expectedVersion = $env:GITHUB_REF_NAME.TrimStart('v')
           $manifestStream = $manifest.Open()
           $reader = [System.IO.StreamReader]::new($manifestStream)
@@ -64,7 +62,7 @@ jobs:
         with:
           name: dist
           path: |
-            InventoryTools\bin\Release\InventoryToolsCN\latest.zip
+            InventoryTools\bin\Release\InventoryTools\latest.zip
 
   release:
     name: Create GitHub Release
@@ -72,7 +70,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
     steps:
       - name: Checkout the tagged commit
         uses: actions/checkout@v4
@@ -120,15 +117,3 @@ jobs:
             --repo "${{ github.repository }}" \
             --title "$TAG" \
             --notes-file release-notes.md
-
-      - name: Trigger plugin repository update
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          # Tags pushed with GITHUB_TOKEN do not trigger other workflows, so dispatch pr.yml explicitly.
-          # This runs after the release exists, so pr.yml never sees a missing download link.
-          gh workflow run ${{ env.PLUGIN_WORKFLOW }} \
-            --repo "${{ github.repository }}" \
-            --ref "$TAG" \
-            -f tag="$TAG"

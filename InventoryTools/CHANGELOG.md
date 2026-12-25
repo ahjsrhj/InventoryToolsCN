@@ -8,6 +8,12 @@ Instead the changelog reader and automation surrounding plugin PRs will add the 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.html).
 
+## [15.1.10.6] - 2026-12-25
+
+### 变更
+- 回滚插件名称、InternalName 和程序集名至原版 Allagan Tools / InventoryTools，以支持本地 DevPlugins 加载并恢复与其他插件的联动兼容。
+- 关闭第三方库 pluginmaster.json 的自动更新，仅发布 GitHub Release 压缩包。
+
 ## [15.1.10.5] - 2026-12-04
 
 ### 修复
